@@ -7,6 +7,7 @@ const path = require('node:path');
 function runtime() {
     const events = {};
     const frames = new Map();
+    const timers = new Map();
     let nextFrame = 1, intersect, mutate;
     const element = (width = 1280, height = 720) => ({
         clientWidth: width, clientHeight: height,
@@ -26,6 +27,8 @@ function runtime() {
         matchMedia: () => ({ matches: false }),
         requestAnimationFrame(fn) { const id = nextFrame++; frames.set(id, fn); return id; },
         cancelAnimationFrame(id) { frames.delete(id); },
+        setTimeout(fn) { const id = nextFrame++; timers.set(id, fn); return id; },
+        clearTimeout(id) { timers.delete(id); },
         IntersectionObserver: class { constructor(fn) { intersect = fn; } observe() {} },
         ResizeObserver: class { observe() {} },
         MutationObserver: class { constructor(fn) { mutate = fn; } observe() {} }
@@ -34,6 +37,7 @@ function runtime() {
     events.DOMContentLoaded();
     return {
         api: context.window.CameronPerformance, document, events, frames, element, modal,
+        finishScroll() { timers.forEach(fn => fn()); timers.clear(); },
         visible(target, isIntersecting) { intersect([{ target, isIntersecting, intersectionRatio: isIntersecting ? 1 : 0 }]); },
         overlay(active) { modal.classList.contains = () => active; mutate(); },
         tick(time) { const pending = Array.from(frames.values()); frames.clear(); pending.forEach(fn => fn(time)); }
@@ -94,4 +98,18 @@ test('large and Retina canvases respect their pixel budget', () => {
     const ratio = r.api.pixelRatio(el, 600000);
     assert(el.clientWidth * el.clientHeight * ratio * ratio <= 600001);
     assert.equal(r.api.pixelRatio(r.element()), 1);
+});
+
+test('scrolling pauses redraws but still paints a newly visible scene', () => {
+    const r = runtime(), first = r.element(), second = r.element();
+    let draws = 0;
+    for (const el of [first, second]) r.api.animate(el, () => draws++);
+    r.visible(first, true); r.tick(100);
+    r.events.scroll(); r.tick(150);
+    assert.equal(draws, 1);
+    r.visible(second, true); r.events.scroll(); r.tick(200); r.tick(250);
+    assert.equal(draws, 2);
+    assert.equal(r.frames.size, 0);
+    r.finishScroll(); r.tick(400);
+    assert.equal(draws, 4);
 });

@@ -15,8 +15,6 @@
             --bg-color: #ecece9;
             --heading-color: #111111;
             --text-color: #111111;
-            --mouse-x: 50vw;
-            --mouse-y: 50vh;
             --mouse-x-rel: 50%;
             --mouse-y-rel: 50%;
         }
@@ -32,30 +30,6 @@
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             transition: background-color 2s ease, color 2s ease;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            inset: -2px;
-            z-index: 900;
-            pointer-events: none;
-            background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.18) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-            -webkit-mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            z-index: 901;
-            pointer-events: none;
-            opacity: 0.045;
-            mix-blend-mode: overlay;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -2.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
 
         /* NAVIGATION */
@@ -112,9 +86,15 @@
         .hero-base-darkness { position: absolute; inset: 0; background-color: #000000; z-index: 0; }
         .spotlight-wrapper {
             position: absolute; inset: 0; z-index: 1;
-            -webkit-mask-image: radial-gradient(circle 450px at var(--mouse-x) var(--mouse-y), rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 100%);
-            mask-image: radial-gradient(circle 450px at var(--mouse-x) var(--mouse-y), rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 100%);
-            transition: -webkit-mask-image 0.1s ease-out;
+        }
+        /* Move a fixed aperture instead of repainting a screen-sized mask. */
+        #spotlight {
+            position: absolute; left: calc(50% - 450px); top: calc(50% - 450px);
+            width: 900px; height: 900px;
+            background: radial-gradient(circle 450px, transparent, rgba(0,0,0,0.5) 40%, #000);
+            box-shadow: 0 0 0 100vmax #000;
+            pointer-events: none;
+            will-change: transform;
         }
         .fluid-texture {
             width: 120vw; height: 120vh; position: absolute; top: -10%; left: -10%;
@@ -143,6 +123,7 @@
             z-index: 3;
             pointer-events: none;
             opacity: var(--hero-flow-grain-opacity, 0.08);
+            background-size: auto, 96px 96px;
             mix-blend-mode: overlay;
             background-image:
                 radial-gradient(circle at center, transparent 0 52%, rgba(0,0,0,0.72) 100%),
@@ -163,6 +144,7 @@
         }
         .glass-card::before {
             content: ''; position: absolute; inset: 0; opacity: 0.1;
+            background-size: 200px 200px;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
             z-index: -1; pointer-events: none;
         }
@@ -229,6 +211,7 @@
         
         /* Apply the dither directly to the individual slides */
         .slide::after {
+            background-size: 200px 200px;
             content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; 
             opacity: 0.45; mix-blend-mode: overlay;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
@@ -336,6 +319,7 @@
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), inset 0 -70px 110px rgba(0,0,0,0.42);
         }
         .art-section::before {
+            background-size: 120px 120px;
             content: '';
             position: absolute;
             inset: 0;
@@ -355,6 +339,7 @@
             box-shadow: 0 24px 70px rgba(0,0,0,0.26);
         }
         .art-title-formula::before {
+            background-size: 90px 90px;
             content: '';
             position: absolute;
             inset: 0;
@@ -418,12 +403,13 @@
         }
 
     </style>
+    <link rel="stylesheet" href="./site-performance.css?v=20261218">
 </head>
 <body>
 
     <svg style="display: none;">
         <defs>
-            <filter id="dithered-marble" x="-20%" y="-20%" width="140%" height="140%">
+            <filter id="dithered-marble" x="0" y="0" width="100%" height="100%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.003" numOctaves="2" result="fluidNoise" />
                 <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 4 -1.5" in="fluidNoise" result="fluidContrast" />
                 <feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="400" in="SourceGraphic" in2="fluidContrast" result="marbled" />
@@ -464,7 +450,7 @@
     <main>
         <section class="hero-section" id="hero">
             <div class="hero-base-darkness"></div>
-            <div class="spotlight-wrapper" id="spotlight"><div class="fluid-texture"></div></div>
+            <div class="spotlight-wrapper"><div class="fluid-texture"></div><div id="spotlight"></div></div>
             <canvas id="flow-gradient-canvas" aria-hidden="true"></canvas>
             <canvas id="particle-canvas"></canvas>
 
@@ -684,7 +670,7 @@
                 <!-- Replaced display:none with a max-height container so the script can detect proper width on load -->
                 <div id="visitors-map-container" style="max-height: 0px; opacity: 0; width: 100%; max-width: 320px; transition: all 0.5s ease; overflow: hidden;">
                     <div style="margin-top: 25px; border-radius: 0; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                        <script type="text/javascript" id="mapmyvisitors" src="//mapmyvisitors.com/map.js?d=dlo_efDbXyeA4tG4KGj5Qa2GjvXJeB_PqYgnNzrS-4c&cl=ffffff&w=a"></script>
+                        <script defer id="mapmyvisitors" src="//mapmyvisitors.com/map.js?d=dlo_efDbXyeA4tG4KGj5Qa2GjvXJeB_PqYgnNzrS-4c&cl=ffffff&w=a"></script>
                     </div>
                 </div>
             </div>
@@ -704,14 +690,14 @@
         <p id="dynamic-date"></p>
     </footer>
 
-    <link rel="stylesheet" href="./site-performance.css?v=20261105">
-    <script src="./site-performance.js?v=20261105"></script>
+    <script src="./site-performance.js?v=20261218"></script>
     <script src="./asset-previews.js"></script>
     <script src="./theme-toggle.js"></script>
-    <script src="./asset-catalog.js?v=20261105"></script>
+    <script src="./asset-catalog.js?v=e1842b02"></script>
     <script src="./liquid-lightbox.js?v=20261105"></script>
     <script>
         // --- 1. DYNAMIC TIME-OF-DAY THEME ---
+        let flowVisible = false;
         function updateTheme() {
             const d = window.CameronTheme ? window.CameronTheme.getDate() : new Date();
             const h = d.getHours() + d.getMinutes() / 60;
@@ -732,6 +718,7 @@
             document.documentElement.style.setProperty('--heading-color', 'rgb(' + headingR + ',' + headingG + ',' + headingB + ')');
             document.documentElement.style.setProperty('--hero-flow-opacity', (0.68 * intensity).toFixed(3));
             document.documentElement.style.setProperty('--hero-flow-grain-opacity', (0.08 * intensity).toFixed(3));
+            flowVisible = intensity > 0.01;
             window.CameronPerformance.wake();
         }
         setInterval(updateTheme, 60000); // Check every minute
@@ -1029,27 +1016,37 @@
 
         // --- 7. HERO SECTION & 3D TILT LOGIC ---
         const heroSection = document.getElementById('hero'), glassCard = document.getElementById('glass-card');
+        const spotlight = document.getElementById('spotlight');
+        const heroName = glassCard.querySelector('.hero-name');
         let heroMX = window.innerWidth / 2, heroMY = window.innerHeight / 2;
+        let pointerEvent = null;
+        let settleFrames = 0;
 
         heroSection.addEventListener('mousemove', (e) => {
+            pointerEvent = e;
+            if (!settleFrames) cursorAnimation.start();
+            settleFrames = 90;
+        });
+
+        function updateTilt(e) {
             const rect = heroSection.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
-            heroMX = mx; heroMY = my;
-            heroSection.style.setProperty('--mouse-x', `${mx}px`);
-            heroSection.style.setProperty('--mouse-y', `${my}px`);
             const cR = glassCard.getBoundingClientRect();
-            glassCard.style.setProperty('--mouse-x-rel', `${e.clientX - cR.left}px`);
-            glassCard.style.setProperty('--mouse-y-rel', `${e.clientY - cR.top}px`);
+            heroMX = mx; heroMY = my;
+            spotlight.style.transform = `translate3d(${mx - rect.width / 2}px, ${my - rect.height / 2}px, 0)`;
+            heroName.style.setProperty('--mouse-x-rel', `${e.clientX - cR.left}px`);
+            heroName.style.setProperty('--mouse-y-rel', `${e.clientY - cR.top}px`);
             const tX = (rect.height / 2 - my) / 60, tY = (mx - rect.width / 2) / 60;
             const sX = (cR.left + cR.width / 2 - e.clientX) / 25, sY = (cR.top + cR.height / 2 - e.clientY) / 25;
             glassCard.style.transform = `rotateX(${tX}deg) rotateY(${tY}deg)`;
             glassCard.style.boxShadow = `${sX}px ${sY}px 46px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12)`;
-        });
+        }
 
         heroSection.addEventListener('mouseleave', () => {
+            pointerEvent = null;
             glassCard.style.transform = 'none';
             glassCard.style.boxShadow = `0 18px 45px rgba(0, 0, 0, 0.55)`;
-            glassCard.style.setProperty('--mouse-x-rel', `-500px`);
-            glassCard.style.setProperty('--mouse-y-rel', `-500px`);
+            heroName.style.setProperty('--mouse-x-rel', '-500px');
+            heroName.style.setProperty('--mouse-y-rel', '-500px');
         });
 
         function attachEditorialTilt(selector) {
@@ -1132,14 +1129,15 @@
                     float accum = 0.0;
                     float weight = 0.0;
 
-                    for (int y = -2; y <= 2; y++) {
-                        for (int x = -2; x <= 2; x++) {
+                    for (int y = -1; y <= 1; y++) {
+                        for (int x = -1; x <= 1; x++) {
                             vec2 cell = vec2(float(x), float(y));
                             vec2 seed = hash22(i + cell);
                             seed = 0.5 + 0.48 * sin(TAU * seed + t * 0.10 + seed.yx * 2.2);
                             vec2 delta = cell + seed - f;
                             float d = dot(delta, delta);
-                            float w = pow(1.0 - smoothstep(0.0, 1.414, sqrt(d)), 5.0);
+                            float falloff = 1.0 - smoothstep(0.0, 1.414, sqrt(d));
+                            float w = falloff * falloff * falloff * falloff * falloff;
                             accum += hash21(i + cell + 7.0) * w;
                             weight += w;
                         }
@@ -1161,9 +1159,9 @@
                     vec2 invCenter = vec2(1.0 - 0.501742, 1.0 - 0.491638);
                     float spread = (0.20 + 0.01) / ((aspect + 1.0) * 0.5);
                     float frequency = 5.0 * spread;
-                    float amount = 0.016;
+                    float amount = 0.032;
 
-                    for (int i = 0; i < 8; i++) {
+                    for (int i = 0; i < 4; i++) {
                         vec2 clamped = clamp(st, -1.0, 2.0);
                         vec2 scaled = (clamped - 0.5) * vec2(aspect, 1.0) + invCenter;
                         float n = flowNoise(scaled * frequency, t * 0.25) - 0.5;
@@ -1217,7 +1215,7 @@
                     color += cyan * ellipseFeather * 0.08;
 
                     float grain = hash21(gl_FragCoord.xy + floor(u_time * 30.0));
-                    color = mix(color, overlayBlend(vec3(grain), color), 0.13);
+                    color = mix(color, overlayBlend(vec3(grain), color), 0.05);
                     color += (grain - 0.5) * 0.018;
 
                     float edgeFade = smoothstep(1.22, 0.18, length((rawUv - 0.5) * vec2(aspect * 0.76, 1.0)));
@@ -1270,7 +1268,7 @@
             let flowDpr = 1;
 
             function resizeFlowCanvas() {
-                flowDpr = window.CameronPerformance.pixelRatio(flowCanvas);
+                flowDpr = window.CameronPerformance.pixelRatio(flowCanvas, 220000);
                 const width = Math.max(1, Math.floor(flowCanvas.clientWidth * flowDpr));
                 const height = Math.max(1, Math.floor(flowCanvas.clientHeight * flowDpr));
 
@@ -1303,7 +1301,7 @@
 
             window.CameronPerformance.watchSize(flowCanvas, resizeFlowCanvas);
             window.CameronPerformance.animate(heroSection, drawFlowGradient, {
-                enabled: () => !window.CameronTheme || window.CameronTheme.getIntensity() > 0.01
+                fps: 20, enabled: () => flowVisible
             });
         }
 
@@ -1317,39 +1315,58 @@
             parts =[];
             for (let y = 0; y < pCanvas.height; y += 25) for (let x = 0; x < pCanvas.width; x += 25) parts.push({x, y, bx: x, by: y, vx: 0, vy: 0});
         };
-        const animP = () => {
+        const animP = (moving) => {
             pCtx.clearRect(0,0,pCanvas.width,pCanvas.height); pCtx.fillStyle = '#000';
+            pCtx.beginPath();
             parts.forEach(p => {
                 const dx = heroMX - p.x, dy = heroMY - p.y, d = Math.sqrt(dx*dx + dy*dy);
-                if (d > 0 && d < 120) { p.vx -= (dx/d) * (120-d)/120 * 20; p.vy -= (dy/d) * (120-d)/120 * 20; }
+                if (moving && d > 0 && d < 120) { p.vx -= (dx/d) * (120-d)/120 * 20; p.vy -= (dy/d) * (120-d)/120 * 20; }
                 else { p.vx += (p.bx - p.x)/10; p.vy += (p.by - p.y)/10; }
                 p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx; p.y += p.vy;
-                pCtx.beginPath(); pCtx.arc(p.x, p.y, 0.6, 0, Math.PI*2); pCtx.fill();
+                pCtx.moveTo(p.x + 0.6, p.y);
+                pCtx.arc(p.x, p.y, 0.6, 0, Math.PI*2);
             });
+            pCtx.fill();
         };
-        initP(); window.addEventListener('resize', initP);
-        window.CameronPerformance.animate(heroSection, animP, { fps: 60 });
+        window.CameronPerformance.watchSize(heroSection, () => {
+            initP();
+            animP(false);
+        });
 
         // --- 10. GENERATIVE ART LOGIC ---
         const aCanv = document.getElementById('function-art-canvas'), aCtx = aCanv.getContext('2d');
         let t = 0;
-        let artPixels;
-        let artX, artY, gaussian1X, gaussian2X, waveX, waveY;
+        let artPixels, artColors;
+        let artX, artY, gaussian1X, gaussian2X, sinU, cosU, sinV, cosV;
+        // Pack the existing gradient once, using the same byte order as ImageData.
+        const gradient = new Uint8ClampedArray(4097 * 4);
+        const palette = new Uint32Array(gradient.buffer);
+        for (let i = 0; i < palette.length; i++) {
+            const n = i / 4096;
+            const f = n < 0.3 ? n / 0.3 : n < 0.7 ? (n - 0.3) / 0.4 : (n - 0.7) / 0.3;
+            if (n < 0.3) gradient.set([0, 10*f, 40*f, 255], i * 4);
+            else if (n < 0.7) gradient.set([150*f, 10+20*f, 40+150*f, 255], i * 4);
+            else gradient.set([150+105*f, 30+120*f, 190-50*f, 255], i * 4);
+        }
         const resArt = () => {
-            aCanv.width = aCanv.clientWidth / 2; aCanv.height = aCanv.clientHeight / 2;
+            const ratio = Math.min(0.5, window.CameronPerformance.pixelRatio(aCanv, 200000));
+            aCanv.width = aCanv.clientWidth * ratio; aCanv.height = aCanv.clientHeight * ratio;
             artPixels = aCtx.createImageData(aCanv.width, aCanv.height);
+            artColors = new Uint32Array(artPixels.data.buffer);
             artX = Float32Array.from({ length: aCanv.width }, (_, x) => (x - aCanv.width / 2) / aCanv.width * 120);
             artY = Float32Array.from({ length: aCanv.height }, (_, y) => (y - aCanv.height / 2) / aCanv.height * 120);
             gaussian1X = new Float32Array(aCanv.width);
             gaussian2X = new Float32Array(aCanv.width);
-            waveX = new Float32Array(aCanv.width);
-            waveY = new Float32Array(aCanv.height);
+            sinU = new Float32Array(aCanv.width);
+            cosU = new Float32Array(aCanv.width);
+            sinV = new Float32Array(aCanv.width);
+            cosV = new Float32Array(aCanv.width);
         };
         resArt(); window.addEventListener('resize', resArt);
 
         const drawA = (now, delta) => {
             t += delta * 0.72;
-            const w = aCanv.width, h = aCanv.height, dat = artPixels.data;
+            const w = aCanv.width, h = aCanv.height;
             const g1x = w/2 + Math.sin(t*0.6)*w*0.3, g1y = h/2 + Math.cos(t*0.5)*h*0.3;
             const g2x = w/2 + Math.sin(t*0.4)*w*0.4, g2y = h/2 + Math.cos(t*0.7)*h*0.4;
             const cosAngle = Math.cos(t * 0.1), sinAngle = Math.sin(t * 0.1);
@@ -1357,31 +1374,24 @@
             for (let x = 0; x < w; x++) {
                 gaussian1X[x] = Math.exp(-((x - g1x) ** 2) / 15000);
                 gaussian2X[x] = Math.exp(-((x - g2x) ** 2) / 25000);
-                waveX[x] = Math.sin(artX[x] * scale);
+                // Separate rotated waves by axis so trig runs per row/column, not per pixel.
+                const u = artX[x] * cosAngle * 1.5 + t, v = artX[x] * sinAngle * 1.5;
+                const wave = Math.sin(artX[x] * scale);
+                sinU[x] = Math.sin(u) * wave;
+                cosU[x] = Math.cos(u) * wave;
+                sinV[x] = Math.sin(v);
+                cosV[x] = Math.cos(v);
             }
-            for (let y = 0; y < h; y++) waveY[y] = Math.cos(artY[y] * scale);
             for (let y = 0; y < h; y++) {
                 const gy1 = Math.exp(-((y - g1y) ** 2) / 15000);
                 const gy2 = Math.exp(-((y - g2y) ** 2) / 25000);
+                const u = artY[y] * sinAngle * 1.5, v = artY[y] * cosAngle * 1.5;
+                const su = Math.sin(u), cu = Math.cos(u), sv = Math.sin(v), cv = Math.cos(v);
+                const wave = Math.cos(artY[y] * scale) * 1.5;
                 for (let x = 0; x < w; x++) {
-                    const idx = (y * w + x) * 4;
-                    const u = artX[x], v = artY[y];
-                    const ur = u * cosAngle - v * sinAngle, vr = u * sinAngle + v * cosAngle;
-                    const l1 = Math.sin(ur * 1.5 + t) * Math.cos(vr * 1.5);
-                    const l2 = waveX[x] * waveY[y];
-                    const d1 = gaussian1X[x] * gy1, d2 = gaussian2X[x] * gy2;
-                    const n = (Math.max(-1, Math.min(1, l1 * l2 * (d1 + d2) * 1.5)) + 1) / 2;
-                    if (n < 0.3) {
-                        const f = n / 0.3;
-                        dat[idx] = 0; dat[idx+1] = 10*f; dat[idx+2] = 40*f;
-                    } else if (n < 0.7) {
-                        const f = (n - 0.3) / 0.4;
-                        dat[idx] = 150*f; dat[idx+1] = 10+20*f; dat[idx+2] = 40+150*f;
-                    } else {
-                        const f = (n - 0.7) / 0.3;
-                        dat[idx] = 150+105*f; dat[idx+1] = 30+120*f; dat[idx+2] = 190-50*f;
-                    }
-                    dat[idx+3] = 255;
+                    const pattern = (sinU[x] * cu - cosU[x] * su) * (cosV[x] * cv - sinV[x] * sv);
+                    const value = pattern * wave * (gaussian1X[x] * gy1 + gaussian2X[x] * gy2);
+                    artColors[y * w + x] = palette[Math.round((Math.max(-1, Math.min(1, value)) + 1) * 2048)];
                 }
             }
             aCtx.putImageData(artPixels, 0, 0);
@@ -1517,7 +1527,15 @@
 
         }
         
-        window.CameronPerformance.animate(heroSection, updateObserver, { fps: 60 });
+        const cursorAnimation = window.CameronPerformance.animate(heroSection, () => {
+            if (pointerEvent) {
+                updateTilt(pointerEvent);
+                pointerEvent = null;
+            }
+            animP(settleFrames > 75);
+            updateObserver();
+            if (--settleFrames === 0) cursorAnimation.stop();
+        }, { fps: 60, active: false });
         
     </script>
 </body>

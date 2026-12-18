@@ -16,30 +16,6 @@
         img { display: block; margin: 0; }
         body, html { width: 100vw; min-height: 100vh; background-color: var(--bg-color); font-family: 'Archivo', sans-serif; color: var(--text-color); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background-color 2s ease, color 2s ease; }
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: -2px;
-            z-index: 900;
-            pointer-events: none;
-            background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.18) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-            -webkit-mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            z-index: 901;
-            pointer-events: none;
-            opacity: 0.045;
-            mix-blend-mode: overlay;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -2.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
         /* NAVIGATION */
         .site-header { position: fixed; top: 0; width: 100%; padding: 30px 50px; display: flex; justify-content: space-between; align-items: center; z-index: 1000; pointer-events: none; }
         .header-logo, .header-nav a { pointer-events: auto; text-decoration: none; font-family: 'Archivo', sans-serif; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; color: var(--text-color); mix-blend-mode: difference; transition: opacity 0.3s; }
@@ -565,6 +541,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./site-performance.css?v=20261218">
 </head>
 <body>
 
@@ -612,125 +589,7 @@
                 </label>
             </div>
 
-            <div class="track-list" id="track-list">
-                <div class="track-item" data-track-index="0">
-                    <div class="track-row">
-                        <span class="track-name">Song 01</span>
-                        <span class="track-meta">02:28</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 01">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">02:28</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 01"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="1">
-                    <div class="track-row">
-                        <span class="track-name">Song 02</span>
-                        <span class="track-meta">00:40</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 02">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">00:40</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 02"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="2">
-                    <div class="track-row">
-                        <span class="track-name">Song 03</span>
-                        <span class="track-meta">01:36</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 03">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">01:36</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 03"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="3">
-                    <div class="track-row">
-                        <span class="track-name">Song 04</span>
-                        <span class="track-meta">01:39</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 04">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">01:39</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 04"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="4">
-                    <div class="track-row">
-                        <span class="track-name">Song 05</span>
-                        <span class="track-meta">02:42</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 05">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">02:42</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 05"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="5">
-                    <div class="track-row">
-                        <span class="track-name">Song 06</span>
-                        <span class="track-meta">02:11</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 06">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">02:11</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 06"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="6">
-                    <div class="track-row">
-                        <span class="track-name">Song 07</span>
-                        <span class="track-meta">00:51</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 07">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">00:51</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 07"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="7">
-                    <div class="track-row">
-                        <span class="track-name">Song 08</span>
-                        <span class="track-meta">01:52</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 08">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">01:52</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 08"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-                <div class="track-item" data-track-index="8">
-                    <div class="track-row">
-                        <span class="track-name">Song 09</span>
-                        <span class="track-meta">01:21</span>
-                    </div>
-                    <div class="track-controls">
-                        <button class="track-play-btn" type="button">Play</button>
-                        <button class="track-loop-btn" type="button" aria-pressed="false">Loop</button>
-                        <input type="range" class="track-scrubber" min="0" max="100" value="0" step="0.01" aria-label="Scrub Song 09">
-                        <span class="track-time"><span class="track-current">00:00</span> / <span class="track-duration">01:21</span></span>
-                        <label class="track-speed"><span>Speed</span><select class="speed-select" aria-label="Speed for Song 09"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-                    </div>
-                </div>
-            </div>
+            <div class="track-list" id="track-list"></div>
         </section>
 
         <section class="page-section" style="padding-top: 40px;">
@@ -864,10 +723,9 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="./site-performance.css?v=20261105">
-    <script src="./site-performance.js?v=20261105"></script>
+    <script src="./site-performance.js?v=20261218"></script>
     <script src="./theme-toggle.js"></script>
-    <script src="./asset-catalog.js?v=20261105"></script>
+    <script src="./asset-catalog.js?v=e1842b02"></script>
     <script>
         // DYNAMIC THEME
         function updateTheme() {
@@ -1043,6 +901,18 @@
             syncTrackRows();
         }
 
+        function updateTrackProgress() {
+            if (!Number.isFinite(globalAudio.duration)) return;
+            const item = trackElements[globalTrack];
+            const scrubber = item.querySelector('.track-scrubber');
+            if (!isScrubberActive(scrubber)) {
+                setScrubberProgress(scrubber, globalAudio.currentTime / globalAudio.duration * 100);
+            }
+            const current = item.querySelector('.track-current');
+            const time = formatAudioTime(globalAudio.currentTime);
+            if (current.textContent !== time) current.textContent = time;
+        }
+
         function syncTrackRows() {
             const activeTrackAttr = globalAudio.getAttribute('data-track-index');
             trackElements.forEach((item, index) => {
@@ -1061,10 +931,9 @@
                 }
 
                 if(isActive && Number.isFinite(globalAudio.duration)) {
-                    const percent = (globalAudio.currentTime / globalAudio.duration) * 100;
-                    if(!isScrubberActive(scrubber)) setScrubberProgress(scrubber, percent);
-                    currentEl.innerText = formatAudioTime(globalAudio.currentTime);
-                    durationEl.innerText = formatAudioTime(globalAudio.duration);
+                    updateTrackProgress();
+                    durationEl.textContent = formatAudioTime(globalAudio.duration);
+                    item.querySelector('.track-meta').textContent = durationEl.textContent;
                 } else if(!isActive && !isScrubberActive(scrubber)) {
                     setScrubberProgress(scrubber, 0);
                     currentEl.innerText = "00:00";
@@ -1148,7 +1017,7 @@
                     else { globalAudio.volume = 0; clearInterval(globalFadeInt); } 
                 }, fadeMs / 20);
             }
-            syncTrackRows();
+            updateTrackProgress();
         });
         globalAudio.addEventListener('loadedmetadata', () => {
             if(pendingSeekPercent !== null && Number.isFinite(globalAudio.duration)) {
@@ -1276,12 +1145,13 @@
             const w = musicFieldCanvas.width;
             const h = musicFieldCanvas.height;
             musicFieldCtx.clearRect(0, 0, w, h);
-            const playhead = globalAudio.paused ? now * 0.00012 : globalAudio.currentTime * 0.72;
+            const playhead = globalAudio.currentTime * 0.72;
             const rate = Number.isFinite(globalAudio.playbackRate) ? globalAudio.playbackRate : 1;
             const grid = Math.max(13, Math.floor(w / 46));
             const driftX = Math.sin(playhead * 0.8) * grid * 0.42;
             const driftY = Math.cos(playhead * 0.62) * grid * 0.32;
             musicFieldCtx.fillStyle = 'rgba(215, 235, 230, 0.22)';
+            musicFieldCtx.beginPath();
             for(let y = -grid; y < h + grid; y += grid) {
                 const row = Math.round(y / grid);
                 for(let x = -grid; x < w + grid; x += grid) {
@@ -1294,16 +1164,21 @@
                     const envelope = Math.max(0, 1 - Math.hypot(u - 0.64, v - 0.42) * 1.34);
                     const radius = grid * (0.08 + pulse * 0.2) * envelope;
                     if(radius > 0.25) {
-                        musicFieldCtx.beginPath();
+                        musicFieldCtx.moveTo(px + radius, py);
                         musicFieldCtx.arc(px, py, radius, 0, Math.PI * 2);
-                        musicFieldCtx.fill();
                     }
                 }
             }
+            musicFieldCtx.fill();
+            if (globalAudio.paused) musicField.stop();
         }
-        resizeMusicField();
-        window.addEventListener('resize', resizeMusicField);
-        window.CameronPerformance.animate(musicFieldCanvas, drawMusicField);
+        const musicField = window.CameronPerformance.animate(musicFieldCanvas, drawMusicField, { fps: 20 });
+        globalAudio.addEventListener('play', musicField.start);
+        globalAudio.addEventListener('seeked', musicField.start);
+        window.CameronPerformance.watchSize(musicFieldCanvas, () => {
+            resizeMusicField();
+            musicField.start();
+        });
 
 
         // ==========================================
@@ -1997,7 +1872,7 @@
             }
             window.addEventListener('resize', resize);
 
-            const animation = window.CameronPerformance.animate(canvas, draw, { fps: 24, active: false });
+            const animation = window.CameronPerformance.animate(canvas, draw, { fps: 15, active: false });
             return {
                 start() {
                     resize();
@@ -2189,7 +2064,7 @@
 
             function resize() {
                 const rect = canvas.getBoundingClientRect();
-                const dpr = window.CameronPerformance.pixelRatio(canvas);
+                const dpr = window.CameronPerformance.pixelRatio(canvas, 360000);
                 const width = Math.max(1, Math.floor(rect.width * dpr));
                 const height = Math.max(1, Math.floor(rect.height * dpr));
                 if (width !== lastWidth || height !== lastHeight) {

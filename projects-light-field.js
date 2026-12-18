@@ -46,23 +46,28 @@
 
     function getThemeState() {
         const hour = window.CameronTheme ? window.CameronTheme.getHour() : new Date().getHours();
-        const intensity = window.CameronTheme ? window.CameronTheme.getIntensity() : (Math.cos((hour - 12) / 24 * Math.PI * 2) + 1) / 2;
+        const intensity = (Math.cos((hour - 12) / 24 * Math.PI * 2) + 1) / 2;
         const dayTravel = Math.max(0, Math.min(1, (hour - 6) / 12));
         return { hour, intensity, dayTravel };
     }
+
+    let theme = getThemeState();
+    function refreshTheme() { theme = getThemeState(); }
+    window.addEventListener('cameron-theme-change', refreshTheme);
+    setInterval(refreshTheme, 60000);
 
     function startCanvasFallback(canvas) {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
         function resize() {
-            const dpr = window.CameronPerformance.pixelRatio(canvas, 600000);
+            const dpr = window.CameronPerformance.pixelRatio(canvas, 120000);
             canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
             canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
         }
 
         function draw(now) {
-            const { intensity, dayTravel } = getThemeState();
+            const { intensity, dayTravel } = theme;
             const w = canvas.width;
             const h = canvas.height;
             ctx.clearRect(0, 0, w, h);
@@ -71,23 +76,23 @@
             const warm = intensity;
             const shadowAlpha = 0.08 + (1 - intensity) * 0.08;
             ctx.strokeStyle = warm > 0.5 ? 'rgba(80, 55, 18,' + shadowAlpha + ')' : 'rgba(23, 38, 78,' + shadowAlpha + ')';
-            ctx.lineWidth = Math.max(22, w * 0.035);
-            ctx.filter = 'blur(' + Math.max(10, w * 0.012) + 'px)';
+            ctx.lineWidth = Math.max(8, w * 0.035);
+            ctx.filter = 'blur(' + Math.max(4, w * 0.012) + 'px)';
             const angle = (-0.72 + dayTravel * 1.08) * Math.PI;
             const dx = Math.cos(angle);
             const dy = Math.sin(angle);
 
+            ctx.beginPath();
             for (let i = -12; i < 24; i++) {
                 const offset = i * w * 0.095 + Math.sin(now * 0.00018 + i) * 34;
-                ctx.beginPath();
                 ctx.moveTo(offset - dx * w, -dy * h);
                 ctx.bezierCurveTo(
                     offset + w * 0.24, h * 0.28 + Math.sin(i) * 60,
                     offset + w * 0.76, h * 0.72 + Math.cos(i) * 70,
                     offset + dx * w * 1.8, h + dy * h
                 );
-                ctx.stroke();
             }
+            ctx.stroke();
 
             ctx.filter = 'none';
             ctx.globalAlpha = warm > 0.5 ? 0.09 : 0.075;
@@ -100,13 +105,14 @@
         }
 
         window.CameronPerformance.watchSize(canvas, resize);
-        window.CameronPerformance.animate(canvas, draw, { fps: 24 });
+        window.CameronPerformance.animate(canvas, draw, { fps: 15 });
     }
 
     function startLightField(canvas) {
         const gl = canvas.getContext('webgl', {
             alpha: true,
             antialias: false,
+            depth: false,
             premultipliedAlpha: false,
             preserveDrawingBuffer: false,
             powerPreference: 'low-power'
@@ -327,7 +333,7 @@
         let lastHeight = 0;
 
         function resize() {
-            const dpr = window.CameronPerformance.pixelRatio(canvas, 600000);
+            const dpr = window.CameronPerformance.pixelRatio(canvas, 120000);
             const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
             const height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
             if (width !== lastWidth || height !== lastHeight) {
@@ -340,9 +346,8 @@
         }
 
         function render(now) {
-            const theme = getThemeState();
-            smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.055;
-            smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.055;
+            smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.075;
+            smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.075;
 
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
@@ -365,7 +370,7 @@
         });
 
         window.CameronPerformance.watchSize(canvas, resize);
-        window.CameronPerformance.animate(canvas, render, { fps: 24 });
+        window.CameronPerformance.animate(canvas, render, { fps: 15 });
     }
 
     function boot() {

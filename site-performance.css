@@ -1,3 +1,39 @@
+body::before {
+    content: '';
+    position: fixed;
+    inset: -2px;
+    z-index: 900;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.18) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
+    -webkit-mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
+}
+
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 901;
+    pointer-events: none;
+    opacity: 0.045;
+    background-size: 180px 180px;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -2.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Keep the shaded edge while scrolling without re-blurring the whole viewport. */
+.effects-scrolling body::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.photo-card:not(:hover) .squiggle-left,
+.photo-card:not(:hover) .squiggle-right {
+    animation-play-state: paused;
+}
+
 .effects-hidden *, .effects-hidden *::before, .effects-hidden *::after,
 .effects-offscreen, .effects-offscreen *, .effects-offscreen::before, .effects-offscreen::after {
     animation-play-state: paused !important;

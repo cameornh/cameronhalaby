@@ -35,30 +35,6 @@
             transition: background-color 2s ease, color 2s ease;
         }
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: -2px;
-            z-index: 900;
-            pointer-events: none;
-            background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.18) 100%);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-            -webkit-mask-image: radial-gradient(ellipse at center, transparent 54%, rgba(0,0,0,0.75) 82%, #000 100%);
-        }
-
-        body::after {
-            content: '';
-            position: fixed;
-            inset: 0;
-            z-index: 901;
-            pointer-events: none;
-            opacity: 0.045;
-            mix-blend-mode: overlay;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 6 -2.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        }
-
         .site-header {
             position: fixed;
             top: 0;
@@ -578,6 +554,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./site-performance.css?v=20261218">
 </head>
 <body>
 
@@ -637,12 +614,11 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="./site-performance.css?v=20261105">
-    <script src="./site-performance.js?v=20261105"></script>
+    <script src="./site-performance.js?v=20261218"></script>
     <script src="./asset-previews.js"></script>
     <script src="./theme-toggle.js"></script>
-    <script src="./asset-catalog.js?v=20261105"></script>
-    <script src="./projects-light-field.js?v=20261105"></script>
+    <script src="./asset-catalog.js?v=e1842b02"></script>
+    <script src="./projects-light-field.js?v=20261218"></script>
     <script>
         function updateTheme() {
             const d = window.CameronTheme ? window.CameronTheme.getDate() : new Date();
@@ -667,7 +643,7 @@
         document.getElementById('dynamic-date').innerText = 'Updated ' + monthNames.at(dObj.getMonth()) + ' ' + dObj.getFullYear();
 
         const shaderCanvas = document.getElementById('project-shader-canvas');
-        const gl = shaderCanvas.getContext('webgl', { antialias: false });
+        const gl = shaderCanvas.getContext('webgl', { antialias: false, depth: false, powerPreference: 'low-power' });
         let shaderStart = performance.now();
         let shaderMouse = [0.5, 0.5];
         let shaderMouseTarget = [0.5, 0.5];
@@ -676,7 +652,7 @@
         function drawFallbackShader() {
             const ctx = shaderCanvas.getContext('2d');
             function resize() {
-                const dpr = window.CameronPerformance.pixelRatio(shaderCanvas);
+                const dpr = window.CameronPerformance.pixelRatio(shaderCanvas, 240000);
                 shaderCanvas.width = shaderCanvas.clientWidth * dpr;
                 shaderCanvas.height = shaderCanvas.clientHeight * dpr;
             }
@@ -695,19 +671,19 @@
                 ctx.lineWidth = Math.max(2, w * 0.004);
                 ctx.strokeStyle = '#7cecff';
                 ctx.filter = 'blur(3px)';
+                ctx.beginPath();
                 for (let y = -40; y < h + 60; y += 42) {
-                    ctx.beginPath();
                     for (let x = -40; x < w + 60; x += 12) {
                         const wave = Math.sin(x * 0.012 + now * 0.0009) * 18 + Math.sin((x + y) * 0.009 - now * 0.0007) * 13;
-                        if (x === 0) ctx.moveTo(x, y + wave);
+                        if (x === -40) ctx.moveTo(x, y + wave);
                         else ctx.lineTo(x, y + wave);
                     }
-                    ctx.stroke();
                 }
+                ctx.stroke();
                 ctx.filter = 'none';
                 ctx.globalAlpha = 1;
             }
-            window.CameronPerformance.animate(shaderCanvas, frame);
+            window.CameronPerformance.animate(shaderCanvas, frame, { fps: 20 });
         }
 
         if (!gl) {
@@ -822,6 +798,7 @@
                         float strength = rippleData.w;
                         float life = (1.0 - smoothstep(1.85, 2.35, age)) * strength;
                         float travel = age * 0.145;
+                        if (distanceFromRipple < travel - 0.016 || distanceFromRipple > travel + 0.120) continue;
                         float ringA = 1.0 - smoothstep(0.0, 0.016, abs(distanceFromRipple - travel));
                         float ringB = 1.0 - smoothstep(0.0, 0.014, abs(distanceFromRipple - (travel + 0.055)));
                         float ringC = 1.0 - smoothstep(0.0, 0.012, abs(distanceFromRipple - (travel + 0.108)));
@@ -942,7 +919,7 @@
             }
 
             function resizeShader() {
-                const dpr = window.CameronPerformance.pixelRatio(shaderCanvas);
+                const dpr = window.CameronPerformance.pixelRatio(shaderCanvas, 230000);
                 const width = Math.floor(shaderCanvas.clientWidth * dpr);
                 const height = Math.floor(shaderCanvas.clientHeight * dpr);
                 if (shaderCanvas.width !== width || shaderCanvas.height !== height) {
@@ -1000,7 +977,7 @@
             }
 
             window.CameronPerformance.watchSize(shaderCanvas, resizeShader);
-            window.CameronPerformance.animate(shaderCanvas, renderShader);
+            window.CameronPerformance.animate(shaderCanvas, renderShader, { fps: 24 });
             }
             }
         }

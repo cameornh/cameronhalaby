@@ -4,6 +4,7 @@
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let overlay = null;
+    let scrollTimer = 0;
 
     const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -16,23 +17,24 @@
 
     function canRun(job) {
         return !document.hidden && job.active && visible.get(job.element) !== false &&
+            (!scrollTimer || overlay || !job.painted) &&
             (!overlay || overlay.contains(job.element)) && (!job.enabled || job.enabled());
     }
 
     function tick(now) {
-        frame = 0;
         let running = false;
         for (const job of jobs) {
             if (!canRun(job)) { job.last = 0; continue; }
-            running = true;
             const interval = 1000 / (reducedMotion.matches ? Math.min(job.fps, 10) : job.fps);
             if (!job.last || now - job.last >= interval - 1) {
                 const delta = job.last ? Math.min((now - job.last) / 1000, 0.1) : 1 / job.fps;
                 job.last = now;
+                job.painted = true;
                 job.draw(now, delta);
             }
+            if (job.active) running = true;
         }
-        if (running) frame = requestAnimationFrame(tick);
+        frame = running ? requestAnimationFrame(tick) : 0;
     }
 
     function wake() {
@@ -40,7 +42,7 @@
     }
 
     function animate(element, draw, options = {}) {
-        const job = { element, draw, fps: options.fps || 30, enabled: options.enabled, active: options.active !== false, last: 0 };
+        const job = { element, draw, fps: options.fps || 30, enabled: options.enabled, active: options.active !== false, last: 0, painted: false };
         jobs.add(job);
         if (!visible.has(element)) {
             visible.set(element, false);
@@ -48,7 +50,7 @@
         }
         wake();
         return {
-            start() { job.active = true; job.last = 0; wake(); },
+            start() { job.active = true; job.last = 0; job.painted = false; wake(); },
             stop() { job.active = false; job.last = 0; }
         };
     }
@@ -72,6 +74,16 @@
         wake();
     }
     document.addEventListener('visibilitychange', syncVisibility);
+    // Draw newly visible scenes once, then leave the compositor free to scroll.
+    window.addEventListener('scroll', () => {
+        if (!scrollTimer) document.documentElement.classList.toggle('effects-scrolling', true);
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            scrollTimer = 0;
+            document.documentElement.classList.toggle('effects-scrolling', false);
+            wake();
+        }, 120);
+    }, { passive: true });
     window.addEventListener('pageshow', syncVisibility);
     window.addEventListener('cameron-theme-change', wake);
     document.addEventListener('DOMContentLoaded', () => {
