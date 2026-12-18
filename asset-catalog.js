@@ -27,6 +27,8 @@
         "song10.mp3",
         "song11.mp3",
         "song12.mp3",
+        "song13.mp3",
+        "song14.mp3",
         "song2.mp3",
         "song3.mp3",
         "song4.mp3",
